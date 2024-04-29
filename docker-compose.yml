@@ -46,7 +46,7 @@ services:
     deploy:
       labels:
         - "traefik.enable=true"
-        - "traefik.http.routers.gitea.rule=Host(`git.${DOMAIN_SWARM}`)"
+        - "traefik.http.routers.gitea.rule=Host(`git.${DOMAIN_SWARM}`,`git.${DOMAIN_EMERGENCY}`)"
         - "traefik.http.routers.gitea.entrypoints=websecure"
         - "traefik.http.routers.gitea.service=gitea"
         - "traefik.http.routers.gitea.middlewares=noauth-chain@file"
@@ -92,7 +92,7 @@ services:
     deploy:
       labels:
         - "traefik.enable=true"
-        - "traefik.http.routers.code-server.rule=Host(`code.${DOMAIN_SWARM}`)"
+        - "traefik.http.routers.code-server.rule=Host(`code.${DOMAIN_SWARM}`,`code.${DOMAIN_EMERGENCY}`)"
         - "traefik.http.routers.code-server.entrypoints=websecure"
         - "traefik.http.routers.code-server.service=code-server"
         - "traefik.http.routers.code-server.middlewares=noauth-chain@file"
@@ -127,7 +127,7 @@ services:
     deploy:
       labels:
         - "traefik.enable=true"
-        - "traefik.http.routers.notebook.rule=Host(`notebook.${DOMAIN_SWARM}`)"
+        - "traefik.http.routers.notebook.rule=Host(`notebook.${DOMAIN_SWARM}`,`notebook.${DOMAIN_EMERGENCY}`)"
         - "traefik.http.routers.notebook.entrypoints=websecure"
         - "traefik.http.routers.notebook.service=notebook"
         - "traefik.http.routers.notebook.middlewares=noauth-chain@file"
@@ -153,7 +153,7 @@ services:
     deploy:
       labels:
         - "traefik.enable=true"
-        - "traefik.http.routers.pageplug.rule=Host(`pageplug.${DOMAIN_SWARM}`)"
+        - "traefik.http.routers.pageplug.rule=Host(`pageplug.${DOMAIN_SWARM}`,`pageplug.${DOMAIN_EMERGENCY}`)"
         - "traefik.http.routers.pageplug.entrypoints=websecure"
         - "traefik.http.routers.pageplug.service=pageplug"
         - "traefik.http.routers.pageplug.middlewares=noauth-chain@file"
