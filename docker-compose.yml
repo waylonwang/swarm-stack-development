@@ -168,6 +168,43 @@ services:
           - node.labels.type == vm
           - node.labels.development == true
 
+  # Vue & Vite Develop Environment
+  vvde:
+    image: registry.cloudvalley.site:4/vue-vite-dev:v1
+    networks: [network_cluster]
+    restart: on-failure
+    environment:
+      PUID: 1000
+      PGID: 1000
+      TZ: ${TZ} 
+    volumes:
+      - nfs_vvde_pcm:/app
+    deploy:
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.vvde.rule=Host(`pcmdev.${DOMAIN_SWARM}`,`pcmdev.${DOMAIN_EMERGENCY}`)"
+        - "traefik.http.routers.vvde.entrypoints=websecure"
+        - "traefik.http.routers.vvde.service=vvde"
+        - "traefik.http.routers.vvde.middlewares=noauth-chain@file"
+        - "traefik.http.services.vvde.loadbalancer.server.port=8848"
+        - "traefik.tcp.routers.vvde_ssh.rule=HostSNI(`*`)"
+        - "traefik.tcp.routers.vvde_ssh.entrypoints=ssh"
+        - "traefik.tcp.routers.vvde_ssh.service=vvde_ssh"
+        - "traefik.tcp.services.vvde_ssh.loadbalancer.server.port=22"
+        - homepage.group=Database & Development
+        - homepage.name=Vue & Vite Develop Environment
+        - homepage.icon=vue.png
+        - homepage.href=https://pcmdev.${DOMAIN_SWARM}:4/
+        - homepage.description=Vue & Vite开发环境
+        - homepage.siteMonitor=http://vvde:8848
+        - homepage.weight=5
+      mode: replicated
+      replicas: 1
+      placement:
+        constraints:
+          - node.labels.type == vm
+          - node.labels.development == true  
+
 networks:
   network_cluster:
     external: true
@@ -233,3 +270,8 @@ volumes:
     driver_opts:
       <<: *common-keys-volume
       device: :${NFS_DEVICE}/development/pageplug/stacks
+  nfs_vvde_pcm:
+    driver: local
+    driver_opts:
+      <<: *common-keys-volume
+      device: :/volume1/work.project/personal-cloud-mananger
