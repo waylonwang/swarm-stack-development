@@ -203,6 +203,7 @@ services:
       placement:
         constraints:
           - node.labels.type == nas
+          - node.labels.nas == primary
           - node.labels.development == true  
 
   it-tools:
