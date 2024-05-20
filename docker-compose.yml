@@ -178,7 +178,8 @@ services:
       PGID: 1000
       TZ: ${TZ} 
     volumes:
-      - nfs_vvde_pcm:/app
+      - /volume1/work.project/personal-cloud-manager:/app
+      # - nfs_vvde_pcm:/app
     deploy:
       labels:
         - "traefik.enable=true"
