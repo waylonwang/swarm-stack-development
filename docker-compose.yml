@@ -274,4 +274,4 @@ volumes:
     driver: local
     driver_opts:
       <<: *common-keys-volume
-      device: :/volume1/work.project/personal-cloud-mananger
+      device: :/volume1/work.project/personal-cloud-manager
