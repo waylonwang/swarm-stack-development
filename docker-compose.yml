@@ -82,6 +82,8 @@ services:
       PGID: ${CODESERVER_PGID}
       PASSWORD: ${CODESERVER_PASSWORD}
       SUDO_PASSWORD: ${CODESERVER_SUDO_PASSWORD}
+      HTTP_PROXY: ${OPENCLASH_HTTP_PROXY}
+      HTTPS_PROXY: ${OPENCLASH_HTTP_PROXY}        
       TZ: ${TZ} 
     volumes:
       - nfs_code-server_data:/config
