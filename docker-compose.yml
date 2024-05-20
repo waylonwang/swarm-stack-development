@@ -193,7 +193,7 @@ services:
         - "traefik.tcp.services.vvde_ssh.loadbalancer.server.port=22"
         - homepage.group=Database & Development
         - homepage.name=Vue & Vite Develop Environment
-        - homepage.icon=vue.png
+        - homepage.icon=vultr.png
         - homepage.href=https://pcmdev.${DOMAIN_SWARM}:4/
         - homepage.description=Vue & Vite开发环境
         - homepage.siteMonitor=http://vvde:8848
@@ -202,8 +202,36 @@ services:
       replicas: 1
       placement:
         constraints:
-          - node.labels.type == vm
+          - node.labels.type == nas
           - node.labels.development == true  
+
+  it-tools:
+    image: corentinth/it-tools:latest
+    networks: [network_cluster]
+    restart: on-failure    
+    environment:
+      TZ: ${TZ}  
+    deploy:
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.tools.rule=Host(`tools.${DOMAIN_SWARM}`,`tools.${DOMAIN_EMERGENCY}`)"
+        - "traefik.http.routers.tools.entrypoints=websecure"
+        - "traefik.http.routers.tools.service=tools"
+        - "traefik.http.routers.tools.middlewares=noauth-chain@file"
+        - "traefik.http.services.tools.loadbalancer.server.port=8080"
+        - homepage.group=Database & Development
+        - homepage.name=IT Tools
+        - homepage.icon=tools.png
+        - homepage.href=https://tools.${DOMAIN_SWARM}:4/
+        - homepage.description=IT开发和运维工具集
+        - homepage.siteMonitor=http://it-tools:8080
+        - homepage.weight=5        
+      mode: replicated
+      replicas: 1
+      placement:
+        constraints:
+          - node.labels.type == vm
+          - node.labels.development == true          
 
 networks:
   network_cluster:
