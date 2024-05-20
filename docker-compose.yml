@@ -86,6 +86,7 @@ services:
     volumes:
       - nfs_code-server_data:/config
       - nfs_code-server_attach_swarm:/swarm
+      - nfs_code-server_attach_project:/project
       - nfs_code-server_attach_website:/website
       - nfs_code-server_attach_3rdparty:/dsm0/webman/3rdparty
       - nfs_code-server_attach_tinymce_plugins:/dsm0/webman/tinymce_plugins
@@ -215,6 +216,11 @@ volumes:
     driver_opts:
       <<: *common-keys-volume
       device: :/usr/syno/synoman/webman/3rdparty
+  nfs_code-server_attach_project:
+    driver: local
+    driver_opts:
+      <<: *common-keys-volume
+      device: :/volume1/work.project
   nfs_notebook:
     driver: local
     driver_opts:
