@@ -111,9 +111,12 @@ services:
       replicas: 1
       placement:
         constraints:
-          - node.labels.type == nas
-          - node.labels.nas == backup
-          - node.labels.development == true
+        #   - node.labels.type == nas
+        #   - node.labels.nas == backup
+        #   - node.labels.development == true
+          - node.labels.type == vm
+          - node.role == manager
+          - node.labels.public == true
 
   notebook:
     image: jupyter/all-spark-notebook
