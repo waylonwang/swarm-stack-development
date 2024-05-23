@@ -225,7 +225,7 @@ services:
         - "traefik.http.services.tools.loadbalancer.server.port=80"
         - homepage.group=Database & Development
         - homepage.name=IT Tools
-        - homepage.icon=tools.png
+        - homepage.icon=it-tools-light.png
         - homepage.href=https://tools.${DOMAIN_SWARM}:4/
         - homepage.description=IT开发和运维工具集
         - homepage.siteMonitor=http://it-tools:80
