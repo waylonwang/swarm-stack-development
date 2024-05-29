@@ -189,7 +189,7 @@ services:
     deploy:
       labels:
         - "traefik.enable=true"
-        - "traefik.http.routers.tools.rule=Host(`tools.${DOMAIN_SWARM}`,`tools.${DOMAIN_EMERGENCY}`)"
+        - "traefik.http.routers.tools.rule=Host(`ittools.${DOMAIN_SWARM}`,`ittools.${DOMAIN_EMERGENCY}`)"
         - "traefik.http.routers.tools.entrypoints=websecure"
         - "traefik.http.routers.tools.service=tools"
         - "traefik.http.routers.tools.middlewares=auth,normal-chain@file"
@@ -197,7 +197,7 @@ services:
         - homepage.group=Database & Development
         - homepage.name=IT Tools
         - homepage.icon=it-tools-light.png
-        - homepage.href=https://tools.${DOMAIN_SWARM}:${EXTERNAL_PORT}/
+        - homepage.href=https://ittools.${DOMAIN_SWARM}:${EXTERNAL_PORT}/
         - homepage.description=IT开发和运维工具集
         - homepage.siteMonitor=http://it-tools:80
         - homepage.weight=5        
