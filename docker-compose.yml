@@ -19,7 +19,7 @@ services:
   #       - "traefik.http.routers.gogs.rule=Host(`gogs.${DOMAIN_SWARM}`)"
   #       - "traefik.http.routers.gogs.entrypoints=websecure"
   #       - "traefik.http.routers.gogs.service=gogs"
-  #       - "traefik.http.routers.gogs.middlewares=noauth-chain@file"
+  #       - "traefik.http.routers.gogs.middlewares=normal-chain@file"
   #       - "traefik.http.services.gogs.loadbalancer.server.port=3000"
   #       - "traefik.tcp.routers.gogs_ssh.rule=HostSNI(`*`)"
   #       - "traefik.tcp.routers.gogs_ssh.entrypoints=ssh"
@@ -49,7 +49,7 @@ services:
         - "traefik.http.routers.gitea.rule=Host(`git.${DOMAIN_SWARM}`,`git.${DOMAIN_EMERGENCY}`)"
         - "traefik.http.routers.gitea.entrypoints=websecure"
         - "traefik.http.routers.gitea.service=gitea"
-        - "traefik.http.routers.gitea.middlewares=noauth-chain@file"
+        - "traefik.http.routers.gitea.middlewares=auth,normal-chain@file"
         - "traefik.http.services.gitea.loadbalancer.server.port=3000"
         - "traefik.tcp.routers.gitea_ssh.rule=HostSNI(`*`)"
         - "traefik.tcp.routers.gitea_ssh.entrypoints=ssh"
@@ -58,7 +58,7 @@ services:
         - homepage.group=Database & Development
         - homepage.name=Git
         - homepage.icon=gitea.png
-        - homepage.href=https://git.${DOMAIN_SWARM}:4/
+        - homepage.href=https://git.${DOMAIN_SWARM}:${EXTERNAL_PORT}/
         - homepage.description=Git仓库管理
         - homepage.siteMonitor=http://gitea:3000
         - homepage.weight=2
@@ -70,7 +70,7 @@ services:
           - node.labels.development == true
 
   code-server:
-    image: registry.${DOMAIN_SWARM}:4/linuxserver/code-server:version-4.21.1
+    image: registry.${DOMAIN_SWARM}:${EXTERNAL_PORT}/linuxserver/code-server:version-4.21.1
     # image: lscr.io/linuxserver/code-server:latest
     # 原镜像下载非常慢，会导致更新服务后容器很久才能启动，因此使用自定义镜像
     networks: [network_cluster]
@@ -98,12 +98,12 @@ services:
         - "traefik.http.routers.code-server.rule=Host(`code.${DOMAIN_SWARM}`,`code.${DOMAIN_EMERGENCY}`)"
         - "traefik.http.routers.code-server.entrypoints=websecure"
         - "traefik.http.routers.code-server.service=code-server"
-        - "traefik.http.routers.code-server.middlewares=noauth-chain@file"
+        - "traefik.http.routers.code-server.middlewares=auth,normal-chain@file"
         - "traefik.http.services.code-server.loadbalancer.server.port=8443"
         - homepage.group=Database & Development
         - homepage.name=Code Server
         - homepage.icon=vscode.png
-        - homepage.href=https://code.${DOMAIN_SWARM}:4/
+        - homepage.href=https://code.${DOMAIN_SWARM}:${EXTERNAL_PORT}/
         - homepage.description=CodeServer代码编辑服务
         - homepage.siteMonitor=http://code-server:8443
         - homepage.weight=1
@@ -135,7 +135,7 @@ services:
         - "traefik.http.routers.notebook.rule=Host(`notebook.${DOMAIN_SWARM}`,`notebook.${DOMAIN_EMERGENCY}`)"
         - "traefik.http.routers.notebook.entrypoints=websecure"
         - "traefik.http.routers.notebook.service=notebook"
-        - "traefik.http.routers.notebook.middlewares=noauth-chain@file"
+        - "traefik.http.routers.notebook.middlewares=auth,normal-chain@file"
         - "traefik.http.services.notebook.loadbalancer.server.port=8888"
       mode: replicated
       replicas: 0
@@ -161,7 +161,7 @@ services:
         - "traefik.http.routers.pageplug.rule=Host(`pageplug.${DOMAIN_SWARM}`,`pageplug.${DOMAIN_EMERGENCY}`)"
         - "traefik.http.routers.pageplug.entrypoints=websecure"
         - "traefik.http.routers.pageplug.service=pageplug"
-        - "traefik.http.routers.pageplug.middlewares=noauth-chain@file"
+        - "traefik.http.routers.pageplug.middlewares=auto,normal-chain@file"
         - "traefik.http.services.pageplug.loadbalancer.server.port=443"
       mode: replicated
       replicas: 0
@@ -188,7 +188,7 @@ services:
         - "traefik.http.routers.vvde.rule=Host(`pcmdev.${DOMAIN_SWARM}`,`pcmdev.${DOMAIN_EMERGENCY}`)"
         - "traefik.http.routers.vvde.entrypoints=websecure"
         - "traefik.http.routers.vvde.service=vvde"
-        - "traefik.http.routers.vvde.middlewares=noauth-chain@file"
+        - "traefik.http.routers.vvde.middlewares=auth,normal-chain@file"
         - "traefik.http.services.vvde.loadbalancer.server.port=8848"
         - "traefik.tcp.routers.vvde_ssh.rule=HostSNI(`*`)"
         - "traefik.tcp.routers.vvde_ssh.entrypoints=ssh"
@@ -197,12 +197,13 @@ services:
         - homepage.group=Database & Development
         - homepage.name=Vue & Vite Develop Environment
         - homepage.icon=vultr.png
-        - homepage.href=https://pcmdev.${DOMAIN_SWARM}:4/
+        - homepage.href=https://pcmdev.${DOMAIN_SWARM}:${EXTERNAL_PORT}/
         - homepage.description=Vue & Vite开发环境
         - homepage.siteMonitor=http://vvde:8848
         - homepage.weight=5
       mode: replicated
-      replicas: 1
+      # 需要开发调试时再从Portainer中增加实例
+      replicas: 0
       placement:
         constraints:
           - node.labels.type == nas
@@ -221,12 +222,12 @@ services:
         - "traefik.http.routers.tools.rule=Host(`tools.${DOMAIN_SWARM}`,`tools.${DOMAIN_EMERGENCY}`)"
         - "traefik.http.routers.tools.entrypoints=websecure"
         - "traefik.http.routers.tools.service=tools"
-        - "traefik.http.routers.tools.middlewares=authelia"
+        - "traefik.http.routers.tools.middlewares=auth,normal-chain@file"
         - "traefik.http.services.tools.loadbalancer.server.port=80"
         - homepage.group=Database & Development
         - homepage.name=IT Tools
         - homepage.icon=it-tools-light.png
-        - homepage.href=https://tools.${DOMAIN_SWARM}:4/
+        - homepage.href=https://tools.${DOMAIN_SWARM}:${EXTERNAL_PORT}/
         - homepage.description=IT开发和运维工具集
         - homepage.siteMonitor=http://it-tools:80
         - homepage.weight=5        
