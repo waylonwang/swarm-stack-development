@@ -38,6 +38,11 @@ services:
         constraints:
           - node.labels.type == vm
           - node.labels.development == true
+    logging:
+      driver: fluentd
+      options:
+        tag: docker.development.gitea
+        fluentd-async-connect: "true"  
 
   code-server:
     image: registry.${DOMAIN_SWARM}:${EXTERNAL_PORT}/linuxserver/code-server:version-4.21.1
