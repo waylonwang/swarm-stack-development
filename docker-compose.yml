@@ -2,7 +2,9 @@
 version: "3.4"
 
 services:
+  # ------------------------------------------------------------
   # Gitea
+  # ------------------------------------------------------------
   gitea:
     image: gitea/gitea:latest
     networks: [network_cluster]
@@ -13,6 +15,11 @@ services:
       TZ: ${TZ} 
     volumes:
       - nfs_gitea:/data
+    logging:
+      driver: fluentd
+      options:
+        tag: docker.development.gitea
+        fluentd-async-connect: "true"  
     deploy:
       labels:
         - "traefik.enable=true"
@@ -38,12 +45,10 @@ services:
         constraints:
           - node.labels.type == vm
           - node.labels.development == true
-    logging:
-      driver: fluentd
-      options:
-        tag: docker.development.gitea
-        fluentd-async-connect: "true"  
 
+  # ------------------------------------------------------------
+  # Code Server
+  # ------------------------------------------------------------
   code-server:
     image: registry.${DOMAIN_SWARM}:${EXTERNAL_PORT}/linuxserver/code-server:version-4.21.1
     # image: lscr.io/linuxserver/code-server:latest
@@ -67,6 +72,11 @@ services:
       - nfs_code-server_attach_website:/website
       - nfs_code-server_attach_3rdparty:/dsm0/webman/3rdparty
       - nfs_code-server_attach_tinymce_plugins:/dsm0/webman/tinymce_plugins
+    logging:
+      driver: fluentd
+      options:
+        tag: docker.development.code-server
+        fluentd-async-connect: "true"  
     deploy:
       labels:
         - "traefik.enable=true"
@@ -92,6 +102,9 @@ services:
           # - node.role == manager
           # - node.labels.public == true
 
+  # ------------------------------------------------------------
+  # Jupyter Notebook
+  # ------------------------------------------------------------
   notebook:
     image: jupyter/all-spark-notebook
     networks: [network_cluster]
@@ -104,6 +117,11 @@ services:
       TZ: ${TZ} 
     volumes:
       - nfs_notebook:/home/jovyan
+    logging:
+      driver: fluentd
+      options:
+        tag: docker.development.notebook
+        fluentd-async-connect: "true"  
     deploy:
       labels:
         - "traefik.enable=true"
@@ -119,6 +137,9 @@ services:
           - node.labels.type == vm
           - node.labels.development == true
 
+  # ------------------------------------------------------------
+  # PagePlug
+  # ------------------------------------------------------------
   pageplug:
     image: cloudtogouser/pageplug-ce:v1.8.15
     networks: [network_cluster]
@@ -130,6 +151,11 @@ services:
     ports:
       - "80:80"
       - "443:443"
+    logging:
+      driver: fluentd
+      options:
+        tag: docker.development.pageplug
+        fluentd-async-connect: "true"  
     deploy:
       labels:
         - "traefik.enable=true"
@@ -145,7 +171,9 @@ services:
           - node.labels.type == vm
           - node.labels.development == true
 
+  # ------------------------------------------------------------
   # Vue & Vite Develop Environment
+  # ------------------------------------------------------------
   vvde:
     image: registry.cloudvalley.site:4/vue-vite-dev:v1
     networks: [network_cluster]
@@ -157,6 +185,11 @@ services:
     volumes:
       - /volume1/work.project/personal-cloud-manager:/app
       # - nfs_vvde_pcm:/app
+    logging:
+      driver: fluentd
+      options:
+        tag: docker.development.vvde
+        fluentd-async-connect: "true"  
     deploy:
       labels:
         - "traefik.enable=true"
@@ -185,12 +218,20 @@ services:
           - node.labels.nas == primary
           - node.labels.development == true  
 
+  # ------------------------------------------------------------
+  # IT Tools
+  # ------------------------------------------------------------
   it-tools:
     image: corentinth/it-tools:latest
     networks: [network_cluster]
     restart: on-failure    
     environment:
       TZ: ${TZ}  
+    logging:
+      driver: fluentd
+      options:
+        tag: docker.development.it-tools
+        fluentd-async-connect: "true"  
     deploy:
       labels:
         - "traefik.enable=true"
