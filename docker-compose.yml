@@ -6,9 +6,18 @@ x-defines:
   service-common: &service-common-ref
     networks: [network_cluster]
     restart: on-failure
+  env-common: &env-common-ref
+    NO_PROXY: ${NO_PROXY:-localhost,127.0.0.1,::1}
+    TZ: ${TZ:-Asia/Shanghai}    
+  env-proxy: &env-proxy-ref
+    HTTP_PROXY: ${OPENCLASH_HTTP_PROXY}
+    HTTPS_PROXY: ${OPENCLASH_HTTP_PROXY}
   deploy-common: &deploy-common-ref
     mode: replicated
     replicas: 1
+    restart_policy:
+      condition: on-failure
+      delay: 5s      
   placement-default: &placement-default-ref
     placement:
       constraints:
@@ -23,12 +32,12 @@ services:
   # Gitea代码库
   # ------------------------------------------------------------
   gitea:
-    image: gitea/gitea:latest
     <<: *service-common-ref
+    image: gitea/gitea:latest
     environment:
+      <<: *env-common-ref
       PUID: 1000
       PGID: 1000
-      TZ: ${TZ}
     volumes:
       - nfs_gitea:/data
     logging:
@@ -55,26 +64,24 @@ services:
         - homepage.description=Git仓库管理
         - homepage.siteMonitor=http://gitea:3000
         - homepage.weight=2
-      <<: [*deploy-common-ref,*placement-default-ref]
+      <<: [*deploy-common-ref, *placement-default-ref]
 
   # ------------------------------------------------------------
   # Code Server代码编辑器
   # ------------------------------------------------------------
   code-server:
+    <<: *service-common-ref
     image: registry.${DOMAIN_SWARM}:${EXTERNAL_PORT}/linuxserver/code-server:version-4.21.1
     # image: lscr.io/linuxserver/code-server:latest
     # 原镜像下载非常慢，会导致更新服务后容器很久才能启动，因此使用自定义镜像
-    <<: *service-common-ref
     ports:
       - 38443:8443
     environment:
+      <<: [*env-common-ref, *env-proxy-ref]
       PUID: ${CODESERVER_PUID}
       PGID: ${CODESERVER_PGID}
       PASSWORD: ${CODESERVER_PASSWORD}
       SUDO_PASSWORD: ${CODESERVER_SUDO_PASSWORD}
-      HTTP_PROXY: ${OPENCLASH_HTTP_PROXY}
-      HTTPS_PROXY: ${OPENCLASH_HTTP_PROXY}
-      TZ: ${TZ}
     volumes:
       - nfs_code-server_data:/config
       - nfs_code-server_attach_swarm:/swarm
@@ -102,20 +109,20 @@ services:
         - homepage.description=CodeServer代码编辑服务
         - homepage.siteMonitor=http://code-server:8443
         - homepage.weight=1
-      <<: [*deploy-common-ref,*placement-default-ref]
+      <<: [*deploy-common-ref, *placement-default-ref]
 
   # ------------------------------------------------------------
   # Jupyter Notebook笔记编辑器
   # ------------------------------------------------------------
   notebook:
-    image: jupyter/all-spark-notebook
     <<: *service-common-ref
+    image: jupyter/all-spark-notebook
     environment:
+      <<: *env-common-ref
       PUID: 1000
       PGID: 1000
       CHOWN_HOME: 'yes'
       CHOWN_EXTRA_OPTS: '-R'
-      TZ: ${TZ}
     volumes:
       - nfs_notebook:/home/jovyan
     logging:
@@ -131,17 +138,17 @@ services:
         - traefik.http.routers.notebook.service=notebook
         - traefik.http.routers.notebook.middlewares=auth,normal-chain@file
         - traefik.http.services.notebook.loadbalancer.server.port=8888
-      <<: [*deploy-common-ref,*placement-default-ref]
+      <<: [*deploy-common-ref, *placement-default-ref]
       replicas: 0
 
   # ------------------------------------------------------------
   # PagePlug前端低代码
   # ------------------------------------------------------------
   pageplug:
-    image: cloudtogouser/pageplug-ce:v1.8.15
     <<: *service-common-ref
+    image: cloudtogouser/pageplug-ce:v1.8.15
     environment:
-      TZ: ${TZ}
+      <<: *env-common-ref
     volumes:
       - nfs_pageplug_stacks:/appsmith-stacks
     ports:
@@ -160,19 +167,19 @@ services:
         - traefik.http.routers.pageplug.service=pageplug
         - traefik.http.routers.pageplug.middlewares=auto,normal-chain@file
         - traefik.http.services.pageplug.loadbalancer.server.port=443
-      <<: [*deploy-common-ref,*placement-default-ref]
+      <<: [*deploy-common-ref, *placement-default-ref]
       replicas: 0
 
   # ------------------------------------------------------------
   # Vue & Vite Develop Environment开发环境
   # ------------------------------------------------------------
   vvde:
-    image: registry.cloudvalley.site:4/vue-vite-dev:v1
     <<: *service-common-ref
+    image: registry.cloudvalley.site:4/vue-vite-dev:v1
     environment:
+      <<: *env-common-ref
       PUID: 1000
       PGID: 1000
-      TZ: ${TZ}
     volumes:
       - /volume1/work.project/personal-cloud-manager:/app
       # - nfs_vvde_pcm:/app
@@ -213,10 +220,10 @@ services:
   # IT Tools编码工具
   # ------------------------------------------------------------
   it-tools:
-    image: corentinth/it-tools:latest
     <<: *service-common-ref
+    image: corentinth/it-tools:latest
     environment:
-      TZ: ${TZ}
+      <<: *env-common-ref
     logging:
       driver: fluentd
       options:
@@ -237,7 +244,7 @@ services:
         - homepage.description=IT开发和运维工具集
         - homepage.siteMonitor=http://it-tools:80
         - homepage.weight=5
-      <<: [*deploy-common-ref,*placement-default-ref]
+      <<: [*deploy-common-ref, *placement-default-ref]
 
 networks:
   network_cluster:
