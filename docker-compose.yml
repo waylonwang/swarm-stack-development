@@ -19,7 +19,7 @@ x-defines:
 
 services:
   # ------------------------------------------------------------
-  # Gitea
+  # Gitea代码库
   # ------------------------------------------------------------
   gitea:
     image: gitea/gitea:latest
@@ -57,7 +57,7 @@ services:
       <<: [*deploy-common-ref,*placement-default-ref]
 
   # ------------------------------------------------------------
-  # Code Server
+  # Code Server代码编辑器
   # ------------------------------------------------------------
   code-server:
     image: registry.${DOMAIN_SWARM}:${EXTERNAL_PORT}/linuxserver/code-server:version-4.21.1
@@ -104,7 +104,7 @@ services:
       <<: [*deploy-common-ref,*placement-default-ref]
 
   # ------------------------------------------------------------
-  # Jupyter Notebook
+  # Jupyter Notebook笔记编辑器
   # ------------------------------------------------------------
   notebook:
     image: jupyter/all-spark-notebook
@@ -134,7 +134,7 @@ services:
       replicas: 0
 
   # ------------------------------------------------------------
-  # PagePlug
+  # PagePlug前端低代码
   # ------------------------------------------------------------
   pageplug:
     image: cloudtogouser/pageplug-ce:v1.8.15
@@ -163,7 +163,7 @@ services:
       replicas: 0
 
   # ------------------------------------------------------------
-  # Vue & Vite Develop Environment
+  # Vue & Vite Develop Environment开发环境
   # ------------------------------------------------------------
   vvde:
     image: registry.cloudvalley.site:4/vue-vite-dev:v1
@@ -209,7 +209,7 @@ services:
           - node.labels.development == true
 
   # ------------------------------------------------------------
-  # IT Tools
+  # IT Tools编码工具
   # ------------------------------------------------------------
   it-tools:
     image: corentinth/it-tools:latest
