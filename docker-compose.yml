@@ -180,7 +180,7 @@ services:
         - traefik.http.services.pageplug.loadbalancer.server.port=443
         - homepage.group=Database & Development
         - homepage.name=Pageplug
-        - homepage.icon=appsmith.png
+        - homepage.icon=icon=https://www.${DOMAIN_NAS}:${EXTERNAL_PORT}/images/services/pageplug.png
         - homepage.href=https://pageplug.${DOMAIN_SWARM}:${EXTERNAL_PORT}/
         - homepage.description=Pageplug前端低代码工具
         - homepage.siteMonitor=http://pageplug:443
