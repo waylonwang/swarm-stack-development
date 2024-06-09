@@ -116,7 +116,7 @@ services:
   # ------------------------------------------------------------
   notebook:
     <<: *service-common-ref
-    image: registry.${DOMAIN_SWARM}:${EXTERNAL_PORT}/jupyter/all-spark-notebook:2023-10-20
+    image: registry.${DOMAIN_SWARM}:${EXTERNAL_PORT}/jupyter/all-spark-notebook:x86_64-2023-10-20
     environment:
       <<: *env-common-ref
       PUID: 1000
