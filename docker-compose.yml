@@ -33,7 +33,7 @@ services:
   # ------------------------------------------------------------
   gitea:
     <<: *service-common-ref
-    image: gitea/gitea:latest
+    image: registry.${DOMAIN_SWARM}:${EXTERNAL_PORT}/gitea/gitea:1.22.0
     environment:
       <<: *env-common-ref
       PUID: 1000
@@ -71,7 +71,7 @@ services:
   # ------------------------------------------------------------
   code-server:
     <<: *service-common-ref
-    image: registry.${DOMAIN_SWARM}:${EXTERNAL_PORT}/linuxserver/code-server:version-4.21.1
+    image: registry.${DOMAIN_SWARM}:${EXTERNAL_PORT}/linuxserver/code-server:version-4.89.1
     # image: lscr.io/linuxserver/code-server:latest
     # 原镜像下载非常慢，会导致更新服务后容器很久才能启动，因此使用自定义镜像
     ports:
@@ -116,7 +116,7 @@ services:
   # ------------------------------------------------------------
   notebook:
     <<: *service-common-ref
-    image: jupyter/all-spark-notebook
+    image: registry.${DOMAIN_SWARM}:${EXTERNAL_PORT}/jupyter/all-spark-notebook:2023-10-20
     environment:
       <<: *env-common-ref
       PUID: 1000
@@ -146,7 +146,7 @@ services:
   # ------------------------------------------------------------
   pageplug:
     <<: *service-common-ref
-    image: cloudtogouser/pageplug-ce:v1.8.15
+    image: registry.${DOMAIN_SWARM}:${EXTERNAL_PORT}/cloudtogouser/pageplug-ce:v1.9.35
     environment:
       <<: *env-common-ref
     volumes:
@@ -175,7 +175,7 @@ services:
   # ------------------------------------------------------------
   vvde:
     <<: *service-common-ref
-    image: registry.cloudvalley.site:4/vue-vite-dev:v1
+    image: registry.${DOMAIN_SWARM}:${EXTERNAL_PORT}/vue-vite-dev:v1
     environment:
       <<: *env-common-ref
       PUID: 1000
@@ -221,7 +221,7 @@ services:
   # ------------------------------------------------------------
   it-tools:
     <<: *service-common-ref
-    image: corentinth/it-tools:latest
+    image: registry.${DOMAIN_SWARM}:${EXTERNAL_PORT}/corentinth/it-tools:2024.5.13-a0bc346
     environment:
       <<: *env-common-ref
     logging:
