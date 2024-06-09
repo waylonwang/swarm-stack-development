@@ -138,8 +138,12 @@ services:
         - traefik.http.routers.notebook.service=notebook
         - traefik.http.routers.notebook.middlewares=auth,normal-chain@file
         - traefik.http.services.notebook.loadbalancer.server.port=8888
-      <<: [*deploy-common-ref, *placement-default-ref]
-      replicas: 0
+      <<: *deploy-common-ref
+      placement:
+        constraints:
+          - node.labels.type == vm
+          - node.labels.dev-reserve == true
+      replicas: 1
 
   # ------------------------------------------------------------
   # PagePlug前端低代码
