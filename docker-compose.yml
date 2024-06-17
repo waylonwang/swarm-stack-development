@@ -74,8 +74,8 @@ services:
   # ------------------------------------------------------------
   code-server:
     <<: *service-common-ref
+    # image-ref: linuxserver/code-server:version-4.89.1
     image: registry.${DOMAIN_SWARM}:${EXTERNAL_PORT}/linuxserver/code-server:version-4.89.1
-    # image: lscr.io/linuxserver/code-server:latest
     # 原镜像下载非常慢，会导致更新服务后容器很久才能启动，因此使用自定义镜像
     ports:
       - 38443:8443
@@ -119,6 +119,7 @@ services:
   # ------------------------------------------------------------
   notebook:
     <<: *service-common-ref
+    # image-ref: jupyter/all-spark-notebook:x86_64-2023-10-20
     image: registry.${DOMAIN_SWARM}:${EXTERNAL_PORT}/jupyter/all-spark-notebook:x86_64-2023-10-20
     environment:
       <<: *env-common-ref
@@ -160,6 +161,7 @@ services:
   # ------------------------------------------------------------
   pageplug:
     <<: *service-common-ref
+    # image-ref: cloudtogouser/pageplug-ce:v1.9.35
     image: registry.${DOMAIN_SWARM}:${EXTERNAL_PORT}/cloudtogouser/pageplug-ce:v1.9.35
     environment:
       <<: *env-common-ref
@@ -196,6 +198,7 @@ services:
   # ------------------------------------------------------------
   vvde:
     <<: *service-common-ref
+    # image-ref: registry.cloudvalley.site:4/vue-vite-dev:v1
     image: registry.${DOMAIN_SWARM}:${EXTERNAL_PORT}/vue-vite-dev:v1
     environment:
       <<: *env-common-ref
