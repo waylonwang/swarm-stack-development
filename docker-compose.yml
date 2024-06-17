@@ -198,7 +198,7 @@ services:
   # ------------------------------------------------------------
   vvde:
     <<: *service-common-ref
-    # image-ref: registry.cloudvalley.site:4/vue-vite-dev:v1
+    # image: registry.cloudvalley.site:4/vue-vite-dev:v1
     image: registry.${DOMAIN_SWARM}:${EXTERNAL_PORT}/vue-vite-dev:v1
     environment:
       <<: *env-common-ref
