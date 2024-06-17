@@ -242,6 +242,7 @@ services:
   # ------------------------------------------------------------
   it-tools:
     <<: *service-common-ref
+    # image-ref: corentinth/it-tools:2024.5.13-a0bc346
     image: registry.${DOMAIN_SWARM}:${EXTERNAL_PORT}/corentinth/it-tools:2024.5.13-a0bc346
     environment:
       <<: *env-common-ref
