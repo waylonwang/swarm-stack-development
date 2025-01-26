@@ -75,7 +75,8 @@ services:
   code-server:
     <<: *service-common-ref
     # image-ref: linuxserver/code-server:version-4.89.1
-    image: registry.${DOMAIN_SWARM}:${EXTERNAL_PORT}/linuxserver/code-server:version-4.89.1
+    image: registry.${DOMAIN_SWARM}:${EXTERNAL_PORT}/linuxserver/code-server:version-4.21.1
+    # image: registry.${DOMAIN_SWARM}:${EXTERNAL_PORT}/linuxserver/code-server:version-4.89.1
     # 原镜像下载非常慢，会导致更新服务后容器很久才能启动，因此使用自定义镜像
     ports:
       - 38443:8443
