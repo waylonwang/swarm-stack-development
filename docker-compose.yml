@@ -43,11 +43,11 @@ services:
       PGID: 1000
     volumes:
       - nfs_gitea:/data
-    logging:
-      driver: fluentd
-      options:
-        tag: docker.development.gitea
-        fluentd-async: "true"
+    # logging:
+    #   driver: fluentd
+    #   options:
+    #     tag: docker.development.gitea
+    #     fluentd-async: "true"
     deploy:
       labels:
         - traefik.enable=true
