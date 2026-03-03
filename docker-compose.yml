@@ -47,7 +47,7 @@ services:
       driver: fluentd
       options:
         tag: docker.development.gitea
-        fluentd-async-connect: "true"
+        fluentd-async: "true"
     deploy:
       labels:
         - traefik.enable=true
