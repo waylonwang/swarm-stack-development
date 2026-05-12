@@ -93,11 +93,11 @@ services:
       - nfs_code-server_attach_website:/website
       - nfs_code-server_attach_3rdparty:/dsm0/webman/3rdparty
       - nfs_code-server_attach_tinymce_plugins:/dsm0/webman/tinymce_plugins
-    logging:
-      driver: fluentd
-      options:
-        tag: docker.development.code-server
-        fluentd-async-connect: "true"
+    # logging:
+    #   driver: fluentd
+    #   options:
+    #     tag: docker.development.code-server
+    #     fluentd-async-connect: "true"
     deploy:
       labels:
         - traefik.enable=true
@@ -130,11 +130,11 @@ services:
       CHOWN_EXTRA_OPTS: '-R'
     volumes:
       - nfs_notebook:/home/jovyan
-    logging:
-      driver: fluentd
-      options:
-        tag: docker.development.notebook
-        fluentd-async-connect: "true"
+    # logging:
+    #   driver: fluentd
+    #   options:
+    #     tag: docker.development.notebook
+    #     fluentd-async-connect: "true"
     deploy:
       labels:
         - traefik.enable=true
@@ -171,11 +171,11 @@ services:
     ports:
       - "80:80"
       - "443:443"
-    logging:
-      driver: fluentd
-      options:
-        tag: docker.development.pageplug
-        fluentd-async-connect: "true"
+    # logging:
+    #   driver: fluentd
+    #   options:
+    #     tag: docker.development.pageplug
+    #     fluentd-async-connect: "true"
     deploy:
       labels:
         - traefik.enable=true
@@ -208,11 +208,11 @@ services:
     volumes:
       - /volume1/work.project/personal-cloud-manager:/app
       # - nfs_vvde_pcm:/app
-    logging:
-      driver: fluentd
-      options:
-        tag: docker.development.vvde
-        fluentd-async-connect: "true"
+    # logging:
+    #   driver: fluentd
+    #   options:
+    #     tag: docker.development.vvde
+    #     fluentd-async-connect: "true"
     deploy:
       labels:
         - traefik.enable=true
@@ -250,11 +250,11 @@ services:
     image: registry.${DOMAIN_SWARM}:${EXTERNAL_PORT}/corentinth/it-tools:2024.5.13-a0bc346
     environment:
       <<: *env-common-ref
-    logging:
-      driver: fluentd
-      options:
-        tag: docker.development.it-tools
-        fluentd-async-connect: "true"
+    # logging:
+    #   driver: fluentd
+    #   options:
+    #     tag: docker.development.it-tools
+    #     fluentd-async-connect: "true"
     deploy:
       labels:
         - traefik.enable=true
