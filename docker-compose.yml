@@ -35,8 +35,8 @@ services:
   # ------------------------------------------------------------
   gitea:
     <<: *service-common-ref
-    # image-ref: gitea/gitea:1.22.0
-    image: registry.${DOMAIN_SWARM}:${EXTERNAL_PORT}/gitea/gitea:1.22.0
+    # image-ref: gitea/gitea:1.26.2
+    image: registry.${DOMAIN_SWARM}:${EXTERNAL_PORT}/gitea/gitea:1.26.2
     environment:
       <<: *env-common-ref
       PUID: 1000
@@ -67,6 +67,22 @@ services:
         - homepage.description=Git仓库管理
         - homepage.siteMonitor=http://gitea:3000
         - homepage.weight=10
+      <<: [*deploy-common-ref, *placement-default-ref]
+
+  # ------------------------------------------------------------
+  # Gitea Action Runner
+  # ------------------------------------------------------------
+  gitea-runner:
+    <<: *service-common-ref
+    # image-ref: gitea/act_runner:0.6.1
+    image: registry.${DOMAIN_SWARM}:${EXTERNAL_PORT}/gitea/act_runner:0.6.1
+    environment:
+      <<: *env-common-ref
+      GITEA_INSTANCE_URL: https://git.${DOMAIN_SWARM}:${EXTERNAL_PORT}
+      GITEA_RUNNER_TOKEN: ${GITEA_RUNNER_TOKEN}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    deploy:
       <<: [*deploy-common-ref, *placement-default-ref]
 
   # ------------------------------------------------------------
