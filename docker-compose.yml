@@ -74,14 +74,15 @@ services:
   # ------------------------------------------------------------
   gitea-runner:
     <<: *service-common-ref
-    # image-ref: gitea/act_runner:0.6.1
-    image: registry.${DOMAIN_SWARM}:${EXTERNAL_PORT}/gitea/act_runner:0.6.1
+    # image-ref: gitea/runner:1.0.7
+    image: registry.${DOMAIN_SWARM}:${EXTERNAL_PORT}/gitea/runner:1.0.7
     environment:
       <<: *env-common-ref
       GITEA_INSTANCE_URL: https://git.${DOMAIN_SWARM}:${EXTERNAL_PORT}
       GITEA_RUNNER_TOKEN: ${GITEA_RUNNER_TOKEN}
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
+      - nfs_gitea_runner:/data
     deploy:
       <<: [*deploy-common-ref, *placement-default-ref]
 
@@ -294,21 +295,26 @@ networks:
 
 volumes:
   # NFS
-  nfs_gogs_data:
-    driver: local
-    driver_opts:
-      <<: *driver-common-ref
-      device: :${NFS_DEVICE}/development/gogs/data
-  nfs_gogs_conf:
-    driver: local
-    driver_opts:
-      <<: *driver-common-ref
-      device: :${NFS_DEVICE}/development/gogs/conf
+  # nfs_gogs_data:
+  #   driver: local
+  #   driver_opts:
+  #     <<: *driver-common-ref
+  #     device: :${NFS_DEVICE}/development/gogs/data
+  # nfs_gogs_conf:
+  #   driver: local
+  #   driver_opts:
+  #     <<: *driver-common-ref
+  #     device: :${NFS_DEVICE}/development/gogs/conf
   nfs_gitea:
     driver: local
     driver_opts:
       <<: *driver-common-ref
       device: :${NFS_DEVICE}/development/gitea/data
+  nfs_gitea_runner:
+    driver: local
+    driver_opts:
+      <<: *driver-common-ref
+      device: :${NFS_DEVICE}/development/gitea_runner/data      
   nfs_code-server_data:
     driver: local
     driver_opts:
