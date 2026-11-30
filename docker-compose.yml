@@ -289,6 +289,72 @@ services:
         - homepage.weight=15
       <<: [*deploy-common-ref, *placement-default-ref]
 
+# ------------------------------------------------------------
+  # dsh-mobile-server DSH手机端服务器
+  # ------------------------------------------------------------
+  dsh-mobile-server:
+    <<: *service-common-ref
+    # image-ref: dsh-mobile-server:latest
+    image: registry.${DOMAIN_SWARM}:${EXTERNAL_PORT}/dsh-mobile-server:latest
+    # 原镜像下载非常慢，会导致更新服务后容器很久才能启动，因此使用自定义镜像
+    ports:
+      - 18788:18788
+    environment:
+      <<: [*env-common-ref, *env-proxy-ref]
+      PUID: ${CODESERVER_PUID}
+      PGID: ${CODESERVER_PGID}
+
+      HOST: 0.0.0.0
+      PORT: "18788"
+      SELF_UPDATE: "0"
+
+      PLATFORM_DB_PATH: /opt/dsh-relay/data/console.db
+      PLATFORM_OTA_ROOT: /opt/dsh-relay/data/plugin-ota
+
+      # 中转只采信可信代理发来的 X-Real-IP。Traefik 就在这张 overlay 网上，
+      # 所以这里要填 overlay 的网段：
+      #   docker network inspect traefik-public -f '{{(index .IPAM.Config 0).Subnet}}'
+      # 不填也转得动，只是所有公网请求都被当成同一个来源（限流会互相牵连）。
+      TRUSTED_PROXY_CIDRS: ${TRUSTED_PROXY_CIDRS:-10.0.0.0/24}
+
+      # ── 控制台（默认关。开了还得用 --target relay-console 构建镜像）──
+      PLATFORM_ENABLED: "0"
+      PLATFORM_PUBLIC_BASE_URL: https://dsh.cloudvalley.site:4
+      PLATFORM_OIDC_ISSUER: https://你的登录系统
+      PLATFORM_OIDC_CLIENT_ID: dsh-hub-platform
+      # 密钥不要写进 git：在 Portainer 的 stack 环境变量里填，这里只做透传。
+      PLATFORM_OIDC_CLIENT_SECRET: ${PLATFORM_OIDC_CLIENT_SECRET:-}
+      PLATFORM_OIDC_SCOPE: openid profile wechat_identity
+      PLATFORM_ADMIN_SUBS: ""
+      PLATFORM_BOOTSTRAP_FIRST_ADMIN: "0"
+
+      # 公用中转务必设上（同样走 Portainer 环境变量），否则知道实例号就能顶掉别人的隧道。
+      TUNNEL_REGISTER_SECRET: ${TUNNEL_REGISTER_SECRET:-}
+      BLOB_STORE: "0"
+    volumes:
+      - nfs_dsh-mobile-server_data:/opt/dsh-relay/data
+    # logging:
+    #   driver: fluentd
+    #   options:
+    #     tag: docker.development.code-server
+    #     fluentd-async-connect: "true"
+    deploy:
+      labels:
+        - traefik.enable=true
+        - traefik.http.routers.dsh-mobile-server.rule=Host(`dsh.${DOMAIN_SWARM}`,`code.${DOMAIN_EMERGENCY}`)
+        - traefik.http.routers.dsh-mobile-server.entrypoints=websecure
+        - traefik.http.routers.dsh-mobile-server.service=dsh-mobile-server
+        - traefik.http.routers.dsh-mobile-server.middlewares=auth,normal-chain@file
+        - traefik.http.services.dsh-mobile-server.loadbalancer.server.port=18788
+        - homepage.group=Database & Development
+        - homepage.name=DSH Mobile Server
+        - homepage.icon=vscode.png
+        - homepage.href=https://dsh.${DOMAIN_SWARM}:${EXTERNAL_PORT}/
+        - homepage.description=DSH手机端服务器
+        - homepage.siteMonitor=http://dsh-mobile-server:18788
+        - homepage.weight=16
+      <<: [*deploy-common-ref, *placement-default-ref]
+
 networks:
   network_swarm:
     external: true
@@ -360,4 +426,9 @@ volumes:
     driver_opts:
       <<: *driver-common-ref
       device: :/volume1/work.project/personal-cloud-manager
+  nfs_dsh-mobile-server_data:
+    driver: local
+    driver_opts:
+      <<: *driver-common-ref
+      device: :${NFS_DEVICE}/development/dsh-mobile-server
 ...
