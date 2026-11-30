@@ -295,7 +295,7 @@ services:
   dsh-mobile-server:
     <<: *service-common-ref
     # image-ref: dsh-mobile-server:latest
-    image: registry.${DOMAIN_SWARM}:${EXTERNAL_PORT}/dsh-mobile-server:latest
+    image: registry.${DOMAIN_SWARM}:${EXTERNAL_PORT}/cloudvalley/dsh-mobile-server:latest
     # 原镜像下载非常慢，会导致更新服务后容器很久才能启动，因此使用自定义镜像
     ports:
       - 18788:18788
