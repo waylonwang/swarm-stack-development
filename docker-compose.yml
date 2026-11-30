@@ -303,20 +303,16 @@ services:
       <<: [*env-common-ref, *env-proxy-ref]
       PUID: ${CODESERVER_PUID}
       PGID: ${CODESERVER_PGID}
-
       HOST: 0.0.0.0
       PORT: "18788"
       SELF_UPDATE: "0"
-
       PLATFORM_DB_PATH: /opt/dsh-relay/data/console.db
       PLATFORM_OTA_ROOT: /opt/dsh-relay/data/plugin-ota
-
       # 中转只采信可信代理发来的 X-Real-IP。Traefik 就在这张 overlay 网上，
       # 所以这里要填 overlay 的网段：
       #   docker network inspect traefik-public -f '{{(index .IPAM.Config 0).Subnet}}'
       # 不填也转得动，只是所有公网请求都被当成同一个来源（限流会互相牵连）。
       TRUSTED_PROXY_CIDRS: ${TRUSTED_PROXY_CIDRS:-10.0.0.0/24}
-
       # ── 控制台（默认关。开了还得用 --target relay-console 构建镜像）──
       PLATFORM_ENABLED: "0"
       PLATFORM_PUBLIC_BASE_URL: https://dsh.cloudvalley.site:4
@@ -327,7 +323,6 @@ services:
       PLATFORM_OIDC_SCOPE: openid profile wechat_identity
       PLATFORM_ADMIN_SUBS: ""
       PLATFORM_BOOTSTRAP_FIRST_ADMIN: "0"
-
       # 公用中转务必设上（同样走 Portainer 环境变量），否则知道实例号就能顶掉别人的隧道。
       TUNNEL_REGISTER_SECRET: ${TUNNEL_REGISTER_SECRET:-}
       BLOB_STORE: "0"
