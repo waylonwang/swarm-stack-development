@@ -312,7 +312,7 @@ services:
       # 所以这里要填 overlay 的网段：
       #   docker network inspect traefik-public -f '{{(index .IPAM.Config 0).Subnet}}'
       # 不填也转得动，只是所有公网请求都被当成同一个来源（限流会互相牵连）。
-      TRUSTED_PROXY_CIDRS: ${TRUSTED_PROXY_CIDRS:-10.0.0.0/24}
+      TRUSTED_PROXY_CIDRS: ${TRUSTED_PROXY_CIDRS:-10.1.0.0/16}
       # ── 控制台（默认关。开了还得用 --target relay-console 构建镜像）──
       PLATFORM_ENABLED: "0"
       PLATFORM_PUBLIC_BASE_URL: https://dsh.cloudvalley.site:4
@@ -336,10 +336,10 @@ services:
     deploy:
       labels:
         - traefik.enable=true
-        - traefik.http.routers.dsh-mobile-server.rule=Host(`dsh.${DOMAIN_SWARM}`,`code.${DOMAIN_EMERGENCY}`)
+        - traefik.http.routers.dsh-mobile-server.rule=Host(`dsh.${DOMAIN_SWARM}`,`dsh.${DOMAIN_EMERGENCY}`)
         - traefik.http.routers.dsh-mobile-server.entrypoints=websecure
         - traefik.http.routers.dsh-mobile-server.service=dsh-mobile-server
-        - traefik.http.routers.dsh-mobile-server.middlewares=auth,normal-chain@file
+        - traefik.http.routers.dsh-mobile-server.middlewares=normal-chain@file
         - traefik.http.services.dsh-mobile-server.loadbalancer.server.port=18788
         - homepage.group=Database & Development
         - homepage.name=DSH Mobile Server
@@ -348,6 +348,10 @@ services:
         - homepage.description=DSH手机端服务器
         - homepage.siteMonitor=http://dsh-mobile-server:18788
         - homepage.weight=16
+      restart_policy:
+        condition: any          # 正常退出也重启，不会 0/1 挂着
+      update_config:
+        failure_action: rollback # 更新失败自动回滚，不再停在 paused        
       <<: [*deploy-common-ref, *placement-default-ref]
 
 networks:
