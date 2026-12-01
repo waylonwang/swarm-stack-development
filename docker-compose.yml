@@ -297,8 +297,14 @@ services:
     # image-ref: dsh-mobile-server:latest
     image: registry.${DOMAIN_SWARM}:${EXTERNAL_PORT}/cloudvalley/dsh-mobile-server:latest
     # 原镜像下载非常慢，会导致更新服务后容器很久才能启动，因此使用自定义镜像
-    ports:
-      - 18788:18788
+    # ports:
+    #   - 18788:18788
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:18788/healthz || exit 1"]
+      interval: 30s
+      timeout: 3s
+      start_period: 10s
+      retries: 3    
     environment:
       <<: [*env-common-ref, *env-proxy-ref]
       PUID: ${CODESERVER_PUID}
@@ -352,6 +358,7 @@ services:
         condition: any          # 正常退出也重启，不会 0/1 挂着
       update_config:
         failure_action: rollback # 更新失败自动回滚，不再停在 paused        
+        monitor: 30s        
       <<: [*deploy-common-ref, *placement-default-ref]
 
 networks:
